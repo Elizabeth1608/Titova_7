@@ -69,3 +69,16 @@
 Подключение к `ws://127.0.0.1:8000/ws/task/{task_id}` и получение сообщений:
 
 ![WebSocket Realtime](screenshots/websocket_realtime.png)
+
+## Задание 6.1. Очередь задач (asyncio.Queue)
+
+### Что сделано:
+- Создана глобальная очередь `asyncio.Queue`.
+- Реализован фоновый воркер `queue_worker`, обрабатывающий задачи по одной.
+- Эндпоинт `POST /tasks/process` теперь ставит задачу в очередь.
+
+### Проверка работы:
+Задачи успешно выполняются по очереди и завершаются с корректным результатом.
+
+![Queue Task 1](screenshots/queue_task1.png)
+![Queue Task 2](screenshots/queue_task2.png)

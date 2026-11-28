@@ -1,6 +1,6 @@
 import asyncio
 import time
-from app.storage import update_task
+from app.storage import update_task, task_queue
 
 # Функция для Задания 2 (Email)
 def send_email(email: str, message: str):
@@ -24,3 +24,14 @@ async def long_running_task(task_id: str, input_data: dict):
 def sync_cpu_bound(data: dict) -> dict:
     time.sleep(3)  # блокирующий вызов
     return {"computed": data.get("value", 0) * 2}
+
+async def queue_worker():
+    """Бесконечный воркер, который берёт задачи из очереди и выполняет их по одной."""
+    while True:
+        task_id, input_data = await task_queue.get()
+        try:
+            await long_running_task(task_id, input_data)
+        except Exception as e:
+            update_task(task_id, "error", {"error": str(e)})
+        finally:
+            task_queue.task_done()

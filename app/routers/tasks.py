@@ -1,9 +1,9 @@
 import asyncio
 from fastapi import APIRouter, BackgroundTasks, HTTPException
-from app.storage import create_task, get_task
-from app.tasks import send_email, long_running_task, sync_cpu_bound
+from app.storage import create_task, get_task, task_queue
+from app.tasks import send_email, sync_cpu_bound
 
-# 1. Роутер для email (Задание 2)
+# 1. Роутер для email
 notify_router = APIRouter(prefix="/notify", tags=["notifications"])
 
 @notify_router.post("/email")
@@ -11,15 +11,14 @@ async def notify_email(email: str, message: str, background_tasks: BackgroundTas
     background_tasks.add_task(send_email, email, message)
     return {"status": "email will be sent in background"}
 
-
-# 2. Роутер для длительных задач (Задание 3) 
+# 2. Роутер для длительных задач (теперь через очередь)
 tasks_router = APIRouter(prefix="/tasks", tags=["long tasks"])
 
 @tasks_router.post("/process")
-async def start_processing(input_data: dict, background_tasks: BackgroundTasks):
+async def start_processing(input_data: dict):
     task_id = create_task()
-    background_tasks.add_task(long_running_task, task_id, input_data)
-    return {"task_id": task_id}
+    await task_queue.put((task_id, input_data))  # ставим в очередь
+    return {"task_id": task_id, "status": "queued"}
 
 @tasks_router.get("/{task_id}")
 async def get_task_status(task_id: str):
@@ -28,7 +27,7 @@ async def get_task_status(task_id: str):
         raise HTTPException(status_code=404, detail="Task not found")
     return task
 
-# 3. Запуск синхронного кода в асинхронном контексте (Задание 4)
+# 3. Запуск синхронного кода в отдельном потоке
 @tasks_router.post("/compute")
 async def compute_sync(data: dict):
     result = await asyncio.to_thread(sync_cpu_bound, data)

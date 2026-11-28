@@ -1,7 +1,11 @@
 from typing import Any, Dict
 from uuid import uuid4
+import asyncio
 
 tasks_storage: Dict[str, Dict[str, Any]] = {}
+
+# Глобальная очередь задач
+task_queue: asyncio.Queue = asyncio.Queue()
 
 def create_task() -> str:
     task_id = str(uuid4())
