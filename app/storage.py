@@ -7,9 +7,13 @@ tasks_storage: Dict[str, Dict[str, Any]] = {}
 # Глобальная очередь задач
 task_queue: asyncio.Queue = asyncio.Queue()
 
-def create_task() -> str:
+def create_task(callback_url: str = None) -> str:
     task_id = str(uuid4())
-    tasks_storage[task_id] = {"status": "pending", "result": None}
+    tasks_storage[task_id] = {
+        "status": "pending",
+        "result": None,
+        "callback_url": callback_url  
+    }
     return task_id
 
 def update_task(task_id: str, status: str, result: Any = None):

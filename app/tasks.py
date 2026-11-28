@@ -1,6 +1,7 @@
 import asyncio
 import time
-from app.storage import update_task, task_queue
+import httpx
+from app.storage import update_task, get_task, task_queue
 
 # Функция для Задания 2 (Email)
 def send_email(email: str, message: str):
@@ -25,13 +26,40 @@ def sync_cpu_bound(data: dict) -> dict:
     time.sleep(3)  # блокирующий вызов
     return {"computed": data.get("value", 0) * 2}
 
+async def send_callback(task_id: str):
+    task = get_task(task_id)
+    if not task or not task.get("callback_url"):
+        return
+    
+    url = task["callback_url"]
+    payload = {
+        "task_id": task_id,
+        "status": task["status"],
+        "result": task["result"]
+    }
+    
+    # 3 попытки отправить коллбэк
+    for attempt in range(3):
+        try:
+            async with httpx.AsyncClient() as client:
+                response = await client.post(url, json=payload, timeout=5)
+                print(f"Callback sent to {url} -> Status: {response.status_code}")
+                return
+        except Exception as e:
+            print(f"Callback attempt {attempt + 1} failed: {e}")
+            await asyncio.sleep(2) # пауза перед повтором
+            
+    print(f"Failed to send callback to {url} after 3 attempts")
+
+# Воркер очереди
 async def queue_worker():
-    """Бесконечный воркер, который берёт задачи из очереди и выполняет их по одной."""
     while True:
         task_id, input_data = await task_queue.get()
         try:
             await long_running_task(task_id, input_data)
+            await send_callback(task_id)  
         except Exception as e:
             update_task(task_id, "error", {"error": str(e)})
+            await send_callback(task_id)
         finally:
             task_queue.task_done()

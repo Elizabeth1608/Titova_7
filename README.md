@@ -82,3 +82,15 @@
 
 ![Queue Task 1](screenshots/queue_task1.png)
 ![Queue Task 2](screenshots/queue_task2.png)
+
+## Задание 6.2. Callback-уведомление
+
+### Что сделано:
+- В запрос `POST /tasks/process` добавлено опциональное поле `callback_url`.
+- После завершения задачи сервер отправляет POST-запрос с результатом на указанный URL.
+- Используется `httpx.AsyncClient` с логикой повторных попыток (3 попытки).
+
+### Проверка работы:
+Запрос был отправлен на тестовый сервис `webhook.site`. Получен корректный JSON с результатом.
+
+![Callback Notification](screenshots/callback_notification.png)

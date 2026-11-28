@@ -15,9 +15,9 @@ async def notify_email(email: str, message: str, background_tasks: BackgroundTas
 tasks_router = APIRouter(prefix="/tasks", tags=["long tasks"])
 
 @tasks_router.post("/process")
-async def start_processing(input_data: dict):
-    task_id = create_task()
-    await task_queue.put((task_id, input_data))  # ставим в очередь
+async def start_processing(input_data: dict, callback_url: str = None):
+    task_id = create_task(callback_url=callback_url)
+    await task_queue.put((task_id, input_data))
     return {"task_id": task_id, "status": "queued"}
 
 @tasks_router.get("/{task_id}")
