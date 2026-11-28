@@ -8,7 +8,7 @@ from app.logger import logger
 def send_email(email: str, message: str):
     # Имитация отправки email (синхронная операция)
     time.sleep(2)  # симуляция работы SMTP
-    print(f"Email sent to {email}: {message}")
+    logger.info(f"Email sent to {email}: {message}")
 
 # Функции для Задания 3 (Длительная задача)
 async def long_running_task(task_id: str, input_data: dict):
@@ -16,19 +16,19 @@ async def long_running_task(task_id: str, input_data: dict):
         total_steps = 10
         for step in range(1, total_steps + 1):
             await asyncio.sleep(1)  
-            update_task(task_id, "running", {"progress": step, "total": total_steps})
+            await update_task(task_id, "running", {"progress": step, "total": total_steps})
         
         result = {"output": f"Processed {input_data.get('name', 'unknown')}"}
-        update_task(task_id, "completed", result)
+        await update_task(task_id, "completed", result)
     except Exception as e:
-        update_task(task_id, "error", {"error": str(e)})
+        await update_task(task_id, "error", {"error": str(e)})
 
 def sync_cpu_bound(data: dict) -> dict:
     time.sleep(3)  # блокирующий вызов
     return {"computed": data.get("value", 0) * 2}
 
 async def send_callback(task_id: str):
-    task = get_task(task_id)
+    task = await get_task(task_id)
     if not task or not task.get("callback_url"):
         return
     
@@ -44,13 +44,13 @@ async def send_callback(task_id: str):
         try:
             async with httpx.AsyncClient() as client:
                 response = await client.post(url, json=payload, timeout=5)
-                print(f"Callback sent to {url} -> Status: {response.status_code}")
+                logger.info(f"Callback sent to {url} -> Status: {response.status_code}")
                 return
         except Exception as e:
-            print(f"Callback attempt {attempt + 1} failed: {e}")
+            logger.error(f"Callback attempt {attempt + 1} failed: {e}")
             await asyncio.sleep(2) # пауза перед повтором
             
-    print(f"Failed to send callback to {url} after 3 attempts")
+    logger.error(f"Failed to send callback to {url} after 3 attempts")
 
 # Воркер очереди
 async def queue_worker():
@@ -60,15 +60,7 @@ async def queue_worker():
             await long_running_task(task_id, input_data)
             await send_callback(task_id)  
         except Exception as e:
-            update_task(task_id, "error", {"error": str(e)})
+            await update_task(task_id, "error", {"error": str(e)})
             await send_callback(task_id)
         finally:
             task_queue.task_done()
-            
-# В send_email:
-    logger.info(f"Email sent to {email}: {message}")
-
-# В send_callback:
-    logger.info(f"Callback sent to {url} -> Status: {response.status_code}")
-    logger.error(f"Callback attempt {attempt + 1} failed: {e}")
-    logger.error(f"Failed to send callback to {url} after 3 attempts")

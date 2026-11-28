@@ -17,14 +17,14 @@ tasks_router = APIRouter(prefix="/tasks", tags=["long tasks"])
 
 @tasks_router.post("/process")
 async def start_processing(input_data: dict, callback_url: str = None):
-    task_id = create_task(callback_url=callback_url)
+    task_id = await create_task(callback_url=callback_url)  
     logger.info(f"New task created: {task_id} (callback: {callback_url})")
     await task_queue.put((task_id, input_data))
     return {"task_id": task_id, "status": "queued"}
 
 @tasks_router.get("/{task_id}")
 async def get_task_status(task_id: str):
-    task = get_task(task_id)
+    task = await get_task(task_id) 
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
     return task
