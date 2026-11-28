@@ -28,3 +28,21 @@
 2. Лог в терминале:
 
 ![Terminal Email Log](screenshots/terminal_email_log.png)
+
+## Задание 3. Длительная задача с опросом статуса (polling)
+
+### Что сделано:
+- Реализовано хранилище задач в памяти (`app/storage.py`).
+- Написана функция-имитация длительной обработки (`app/tasks.py`).
+- Добавлены эндпоинты:
+  - `POST /tasks/process` — запускает задачу, возвращает `task_id`.
+  - `GET /tasks/{task_id}` — возвращает текущий статус и прогресс.
+
+### Проверка работы:
+1. Запуск задачи и получение `task_id`:
+
+![Start Task](screenshots/start_task.png)
+
+2. Опрос статуса (финальный результат `completed`):
+
+![Poll Status](screenshots/poll_status.png)

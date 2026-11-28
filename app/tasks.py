@@ -1,14 +1,22 @@
 import asyncio
 import time
+from app.storage import update_task
 
+# Функция для Задания 2 (Email)
+def send_email(email: str, message: str):
+    # Имитация отправки email (синхронная операция)
+    time.sleep(2)  # симуляция работы SMTP
+    print(f"Email sent to {email}: {message}")
 
-async def long_task_async(task_id: str, seconds: int = 5) -> str:
-    """Асинхронная имитация длительной задачи."""
-    await asyncio.sleep(seconds)
-    return f"Task {task_id} completed after {seconds}s"
-
-
-def long_task_sync(task_id: str, seconds: int = 3) -> str:
-    """Синхронная имитация длительной задачи (блокирует поток)."""
-    time.sleep(seconds)
-    return f"Sync task {task_id} completed after {seconds}s"
+# Функции для Задания 3 (Длительная задача)
+async def long_running_task(task_id: str, input_data: dict):
+    try:
+        total_steps = 10
+        for step in range(1, total_steps + 1):
+            await asyncio.sleep(1)  
+            update_task(task_id, "running", {"progress": step, "total": total_steps})
+        
+        result = {"output": f"Processed {input_data.get('name', 'unknown')}"}
+        update_task(task_id, "completed", result)
+    except Exception as e:
+        update_task(task_id, "error", {"error": str(e)})
