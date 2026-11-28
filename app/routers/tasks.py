@@ -2,6 +2,7 @@ import asyncio
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 from app.storage import create_task, get_task, task_queue
 from app.tasks import send_email, sync_cpu_bound
+from app.logger import logger
 
 # 1. Роутер для email
 notify_router = APIRouter(prefix="/notify", tags=["notifications"])
@@ -17,6 +18,7 @@ tasks_router = APIRouter(prefix="/tasks", tags=["long tasks"])
 @tasks_router.post("/process")
 async def start_processing(input_data: dict, callback_url: str = None):
     task_id = create_task(callback_url=callback_url)
+    logger.info(f"New task created: {task_id} (callback: {callback_url})")
     await task_queue.put((task_id, input_data))
     return {"task_id": task_id, "status": "queued"}
 

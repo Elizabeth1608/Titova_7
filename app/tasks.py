@@ -2,6 +2,7 @@ import asyncio
 import time
 import httpx
 from app.storage import update_task, get_task, task_queue
+from app.logger import logger
 
 # Функция для Задания 2 (Email)
 def send_email(email: str, message: str):
@@ -63,3 +64,11 @@ async def queue_worker():
             await send_callback(task_id)
         finally:
             task_queue.task_done()
+            
+# В send_email:
+    logger.info(f"Email sent to {email}: {message}")
+
+# В send_callback:
+    logger.info(f"Callback sent to {url} -> Status: {response.status_code}")
+    logger.error(f"Callback attempt {attempt + 1} failed: {e}")
+    logger.error(f"Failed to send callback to {url} after 3 attempts")

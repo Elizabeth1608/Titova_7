@@ -1,6 +1,7 @@
 from typing import Any, Dict
 from uuid import uuid4
 import asyncio
+from app.logger import logger
 
 tasks_storage: Dict[str, Dict[str, Any]] = {}
 
@@ -24,3 +25,10 @@ def update_task(task_id: str, status: str, result: Any = None):
 
 def get_task(task_id: str):
     return tasks_storage.get(task_id)
+
+def update_task(task_id: str, status: str, result: Any = None):
+    if task_id in tasks_storage:
+        tasks_storage[task_id]["status"] = status
+        if result is not None:
+            tasks_storage[task_id]["result"] = result
+        logger.info(f"Task {task_id} changed status to: {status}")

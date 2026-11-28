@@ -1,12 +1,14 @@
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from app.storage import get_task
 import asyncio
+from app.logger import logger
 
 router = APIRouter(tags=["websocket"])
 
 @router.websocket("/ws/task/{task_id}")
 async def websocket_task_status(websocket: WebSocket, task_id: str):
     await websocket.accept()
+    logger.info(f"WebSocket connected for task: {task_id}")
     try:
         while True:
             task = get_task(task_id)
@@ -21,4 +23,4 @@ async def websocket_task_status(websocket: WebSocket, task_id: str):
                 
             await asyncio.sleep(1)  # интервал опроса хранилища
     except WebSocketDisconnect:
-        print(f"Client disconnected for task {task_id}")
+        logger.info(f"WebSocket disconnected for task: {task_id}")
