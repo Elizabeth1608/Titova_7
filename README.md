@@ -12,3 +12,19 @@
 
 ### Проверка работы:
 ![Swagger UI](screenshots/swagger.png) 
+
+## Задание 2. Фоновые задачи (BackgroundTasks)
+
+### Что сделано:
+- Создан эндпоинт `POST /notify/email`, который принимает `email` и `message`.
+- Имитация отправки email выполняется в фоне с помощью `BackgroundTasks`.
+- API отвечает мгновенно, не дожидаясь завершения отправки.
+
+### Проверка работы:
+1. Запрос через Swagger UI:
+
+![Swagger Email Request](screenshots/swagger_email_request.png)
+
+2. Лог в терминале:
+
+![Terminal Email Log](screenshots/terminal_email_log.png)
